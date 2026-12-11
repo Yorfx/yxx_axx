@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Evermore</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--ink:#0d0b1a;--fg:#efe6d2;--sub:#a79d86;--gold:#e7b04a;--red:#e0705f;--box:rgba(12,10,24,.9)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000;color:var(--fg);overflow:hidden;user-select:none;-webkit-user-select:none;font-family:"Noto Serif TC","Songti TC","PMingLiU","Microsoft JhengHei",serif}
+#g{position:fixed;inset:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#bg,#veil{position:absolute;inset:0;transition:background 1s;background-size:cover;background-position:center}
+.pic{height:clamp(110px,38vmin,330px);max-width:40vw;object-fit:contain}.hi{height:clamp(32px,9vmin,64px);max-width:18vmin;object-fit:contain;display:block;margin:0 auto}
+#bg.room{background:linear-gradient(#3a2a2a,#6b4a3a 62%,#241814)}
+#bg.party{background:linear-gradient(#2c2346,#6a3f6d 66%,#2a1a2e)}
+#bg.dark{background:radial-gradient(circle at 50% 38%,#1d1838,#050410 75%)}
+#bg.bright{background:linear-gradient(#ffe9b0,#ffc9a0 60%,#ffd9e8)}
+#bg.black{background:#000}
+#veil{background:#000;opacity:0;pointer-events:none;transition:opacity 1s}
+#veil.w{background:#fff}
+#fig{position:absolute;left:0;right:0;top:12%;bottom:34%;display:flex;align-items:flex-end;justify-content:center;gap:5vmin;font-size:clamp(46px,14vmin,110px);pointer-events:none}
+#fig small{display:block;font-size:.2em;text-align:center;color:var(--fg)}
+.bright~#fig small{color:#4a3040}
+.girl{width:.8em;height:1.25em;position:relative}
+.girl i{position:absolute;left:50%;transform:translateX(-50%)}
+.hd{top:0;width:.5em;height:.5em;border-radius:50%;background:linear-gradient(#2a2025 40%,#e8d5c4 40%)}
+.bd{top:.52em;width:.72em;height:.72em;border-radius:.3em .3em .1em .1em;background:#6c5a86}
+.face .hd::after{content:"• •";position:absolute;left:0;right:0;top:.2em;text-align:center;font:normal .12em/1 sans-serif;color:#2a2025;letter-spacing:.15em;font-style:normal}
+.bust{position:relative;display:inline-block}.bust b{position:absolute;left:50%;top:-.55em;transform:translateX(-50%);font-weight:400}
+#hot{position:absolute;left:0;right:0;top:9%;bottom:34%;display:none;flex-wrap:wrap;gap:2vmin;align-content:center;justify-content:center;padding:0 3vmin}
+#hot button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:14px;color:var(--fg);font:inherit;font-size:clamp(11px,2.6vmin,15px);padding:1.4vmin 2vmin;min-width:19vmin;cursor:pointer}
+#hot button span{display:block;font-size:clamp(28px,8vmin,56px);line-height:1.2}
+#hot button.done{opacity:.4}
+#inv{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 8px);font-size:15px;color:var(--gold);z-index:3}
+#txt{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);text-align:center;font-size:clamp(17px,4.4vmin,26px);line-height:1.9;opacity:0;transition:opacity 1.4s;letter-spacing:.06em;white-space:pre-wrap}
+#txt .po{font-style:italic;font-size:clamp(14px,3.5vmin,21px);line-height:1.8;letter-spacing:.02em}
+#txt .ct{font-size:clamp(24px,7vmin,40px);letter-spacing:.2em}
+#txt .cs{margin-top:.8em;font-size:clamp(12px,3vmin,17px);color:var(--sub);letter-spacing:.18em}
+#txt .om{color:var(--gold);text-shadow:0 0 18px rgba(231,176,74,.7)}
+#box{z-index:6;position:absolute;left:3%;right:3%;bottom:max(2.5%,env(safe-area-inset-bottom,0px));min-height:25%;max-height:44%;display:none;background:var(--box);border:1px solid rgba(231,176,74,.5);border-radius:12px;padding:3.2vmin 3.6vmin;font-size:clamp(15px,3.7vmin,22px);line-height:1.7}
+#nm{display:none;position:absolute;left:14px;top:-1.05em;background:#000;color:var(--gold);border:1px solid rgba(231,176,74,.6);border-radius:8px;padding:0 .7em;font-size:.85em}
+#nx{position:absolute;right:14px;bottom:6px;color:var(--gold);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+#ui{position:absolute;left:0;right:0;bottom:0;top:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.6vmin;padding:4vmin;background:rgba(0,0,0,.45);z-index:4}
+#ui button,#ui input{font:inherit;font-size:clamp(15px,3.8vmin,22px);border-radius:12px;border:1px solid var(--gold);background:rgba(12,10,24,.92);color:var(--fg);padding:1.6vmin 3vmin;max-width:92%;cursor:pointer}
+#ui input{width:min(86vw,420px);text-align:center;cursor:text;user-select:text;-webkit-user-select:text}
+#ui .pm{max-width:min(92vw,560px);text-align:center;line-height:1.8;font-size:clamp(14px,3.5vmin,20px)}
+#ui .paper{background:#efe6d2;color:#2a2230;border-radius:6px;padding:3vmin;text-align:left;max-width:min(92vw,520px);line-height:1.9;max-height:52vh;overflow:auto}
+#ui .paper code{display:block;font:inherit;font-weight:700;margin:.3em 0}
+#ui .er{color:var(--red);min-height:1.4em;font-size:.9em}
+#ui .hn{color:var(--gold);font-size:.9em}
+#ui .sl{font-size:clamp(22px,6vmin,36px);letter-spacing:.3em;color:var(--gold)}
+#ui .row{display:flex;gap:2vmin;flex-wrap:wrap;justify-content:center}
+#start{position:absolute;inset:0;background:#000;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vmin;cursor:pointer}
+#start h1{margin:0;font-weight:400;font-size:clamp(34px,10vmin,64px);letter-spacing:.3em;color:var(--gold);padding-left:.3em}
+#start p{margin:0;color:var(--sub);letter-spacing:.2em;font-size:clamp(13px,3vmin,17px)}
+#card{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:5;padding:5vmin;text-align:center;background:radial-gradient(circle at 50% 30%,#ffe9b0,#ffbfa0 65%,#f3a9c4);color:#3a2433}
+#card div{max-width:min(92vw,520px);line-height:2;font-size:clamp(15px,3.8vmin,22px)}
+#card h2{margin:0 0 .4em;font-size:clamp(26px,8vmin,46px);letter-spacing:.14em;font-weight:700}
+#card .gift{display:inline-block;margin:.8em 0;padding:.4em 1.2em;background:#c8322d;color:#ffe9b0;border-radius:10px;font-weight:700}
+@media (prefers-reduced-motion:reduce){#nx{animation:none}}
+</style>
+</head>
+<body>
+<div id="g">
+<div id="bg" class="black"></div><div id="fig"></div><div id="hot"></div><div id="inv"></div>
+<div id="txt"></div>
+<div id="box"><span id="nm"></span><div id="tx"></div><span id="nx">▼</span></div>
+<div id="ui"></div><div id="card"></div><div id="veil"></div>
+<div id="start"><h1>Evermore</h1><p>點擊開始　建議戴上耳機</p></div>
+</div>
+<script>
+/* ==================================================================================
+   檔案命名總表：上傳到 GitHub 時，資料夾和檔名要和下面一模一樣（放在 index.html 旁邊）。
+   缺少的檔案不會讓遊戲壞掉：圖片會改用 emoji／色塊，音樂和音效就是沒有聲音。
+   如果你的圖片是 jpg 或音樂是 wav 等其他格式，只要改下面對應的副檔名就行。
+
+   資料夾 audio/
+     bgm1.mp3        第一章黑屏，詩和寓言部分
+     bgm1_1.mp3      失憶對話（文檔裡的 bgm1.1）
+     bgm2.mp3        普通房間（從第 10.3 秒開始播放）
+     bgm3.mp3        派對現場
+     bgm3_1.mp3      第二章：喚醒儀式（文檔裡的 bgm3.1）
+     bgm4.mp3        第三章，烏鴉登場
+     bgm4_1.mp3      三個凶兆出現的部分（文檔裡的 bgm4.1）
+     bgm5.mp3        Yorf 揭曉，到第四章真相與解謎
+     bgm6.mp3        答對之後，到終章的朋友對話
+     bgmBirthday.mp3 終章「呼應開場」和最後的通關畫面
+     sfx1.mp3        音效 1（三題答完後，第一個 Y 切換到第二個 Y 的點擊音效）
+
+   資料夾 img/
+     bg_room.png bg_party.png bg_dark.png bg_bright.png    背景（房間／派對／預兆之間／明亮場景）
+     girl.png girl_face.png raven.png                      短髮女子（沒臉）／Yorf（有臉）／烏鴉
+     friend1.png friend2.png friend3.png                   羽毛／排球少年／老王
+     obj_cal.png obj_clk.png obj_cake.png obj_ps.png       日曆／時鐘／蛋糕／PS5紙箱
+     obj_sofa.png obj_bal.png obj_sh.png obj_girl.png      沙發墊／氣球堆／碎紙機／點擊用的短髮女子小圖
+     omen_shadow.png omen_balloon.png omen_phone.png       凶兆畫面：黑影加蛋糕／氣球／手機
+   ================================================================================== */
+const BGM={
+ bgm1:{src:"audio/bgm1.mp3"},
+ bgm1_1:{src:"audio/bgm1_1.mp3"},
+ bgm2:{src:"audio/bgm2.mp3",start:10.3},   /* start：從第幾秒開始播放；loopFrom：循環時回到第幾秒（沒寫就回到 start） */
+ bgm3:{src:"audio/bgm3.mp3"},
+ bgm3_1:{src:"audio/bgm3_1.mp3"},
+ bgm4:{src:"audio/bgm4.mp3"},
+ bgm4_1:{src:"audio/bgm4_1.mp3"},
+ bgm5:{src:"audio/bgm5.mp3"},
+ bgm6:{src:"audio/bgm6.mp3"},
+ bgmBirthday:{src:"audio/bgmBirthday.mp3"}
+};
+const SFX={sfx1:"audio/sfx1.mp3"};
+const FADE_SEC=2;      /* 一般 BGM 的淡入淡出秒數 */
+const SHORT_FADE=1;    /* 音檔長度 ≤ SHORT_LEN 秒時，淡入淡出各用這個秒數 */
+const SHORT_LEN=5;
+const POEM_HOLD=[15,10,4];   /* 第一章三段詩各自停留的秒數（不含淡入淡出） */
+const IMG={
+ bg:{room:"img/bg_room.png",party:"img/bg_party.png",dark:"img/bg_dark.png",bright:"img/bg_bright.png",black:""},
+ chara:{girl:"img/girl.png",girlFace:"img/girl_face.png",raven:"img/raven.png",friend1:"img/friend1.png",friend2:"img/friend2.png",friend3:"img/friend3.png"},
+ obj:{cal:"img/obj_cal.png",clk:"img/obj_clk.png",cake:"img/obj_cake.png",ps:"img/obj_ps.png",sofa:"img/obj_sofa.png",bal:"img/obj_bal.png",sh:"img/obj_sh.png",girl:"img/obj_girl.png"},
+ omen:{shadow:"img/omen_shadow.png",balloon:"img/omen_balloon.png",phone:"img/omen_phone.png"}
+};
+/* ============================== 以下是程式，一般不用改 ============================== */
+const im=(g,k,fb,c='pic')=>IMG[g][k]?`<img class=${c} src="${IMG[g][k]}" alt="" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(fb)}')">`:fb;
+const $=s=>document.querySelector(s),sl=ms=>new Promise(r=>setTimeout(r,ms));
+let ac=null,cur=null,tok=0;const sfxBuf={};
+async function load(u){const r=await fetch(u);if(!r.ok)throw 0;return ac.decodeAudioData(await r.arrayBuffer())}
+function fadeOut(t){if(!t)return;const n=ac.currentTime;t.g.gain.cancelScheduledValues(n);t.g.gain.setValueAtTime(t.g.gain.value,n);t.g.gain.linearRampToValueAtTime(0,n+t.f);try{t.s.stop(n+t.f+.1)}catch(e){}}
+async function bgm(k){
+ const id=++tok,old=cur;cur=null;fadeOut(old);
+ const c=k&&BGM[k];if(!c||!c.src||!ac)return;
+ let buf;try{buf=await load(c.src)}catch(e){return}
+ if(id!==tok)return;
+ const f=buf.duration<=SHORT_LEN?SHORT_FADE:FADE_SEC,n=ac.currentTime;
+ const s=ac.createBufferSource(),g=ac.createGain();
+ s.buffer=buf;s.loop=true;s.loopStart=c.loopFrom??c.start??0;s.loopEnd=buf.duration;
+ g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(1,n+f);
+ s.connect(g);g.connect(ac.destination);s.start(0,c.start||0);
+ cur={s,g,f};
+}
+function stopNow(){tok++;const o=cur;cur=null;if(o){try{o.s.stop()}catch(e){}}}
+function sfx(k){const b=sfxBuf[k];if(!b||!ac)return;const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start()}
+let nm="Y";const R=s=>s.replace(/@/g,nm);
+let tr=null,csfx=null;
+$('#g').addEventListener('click',e=>{if(tr&&!e.target.closest('button,input')){if(csfx)sfx(csfx);const f=tr;tr=null;f()}});
+const tap=()=>new Promise(r=>tr=r);
+async function typeTo(el,t,sp=40){let k=0;tr=()=>{k=1;tr=null};el.textContent='';for(const c of t){if(k)break;el.textContent+=c;await sl(sp)}el.textContent=t;tr=null}
+async function say(w,t,s){const b=$('#box'),n=$('#nm');csfx=s||null;b.style.display='block';n.style.display=w?'inline-block':'none';n.textContent=R(w);$('#nx').style.visibility='hid
