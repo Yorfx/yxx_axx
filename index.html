@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Evermore</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--fg:#efe6d2;--sub:#a79d86;--gold:#e7b04a;--red:#e0705f;--box:rgba(12,10,24,.9);--s:1;--girl-top:24px;--girl-h:680px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000;color:var(--fg);overflow:hidden;user-select:none;-webkit-user-select:none;font-family:"Noto Serif TC","Songti TC","PMingLiU","Microsoft JhengHei",serif}
+/* 舞台：固定 1280×720（16:9），整個縮放到剛好放進螢幕，背景圖不會被亂裁 */
+#g{position:fixed;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;transform:scale(var(--s));transform-origin:50% 50%;overflow:hidden;background:#000}
+#bg,#veil{position:absolute;inset:0;transition:background 1s;background-position:center;background-repeat:no-repeat;background-size:cover}
+.pic{height:260px;width:auto;max-width:340px;object-fit:contain;display:block}
+.bigchara{height:var(--girl-h);width:auto;max-width:none;max-height:calc(720px - var(--girl-top));object-fit:contain;object-position:center top;display:block}
+.hi{height:72px;max-width:110px;object-fit:contain;display:block;margin:0 auto}
+#bg.room{background-image:linear-gradient(#3a2a2a,#6b4a3a 62%,#241814)}
+#bg.party{background-image:linear-gradient(#2c2346,#6a3f6d 66%,#2a1a2e)}
+#bg.dark{background-image:radial-gradient(circle at 50% 38%,#1d1838,#050410 75%)}
+#bg.bright{background-image:linear-gradient(#ffe9b0,#ffc9a0 60%,#ffd9e8)}
+#bg.black{background:#000}
+#veil{background:#000;opacity:0;pointer-events:none;transition:opacity 1s}
+#veil.w{background:#fff}
+/* 人物層：大立繪從 --girl-top 往下畫，下半身被對話框蓋住；其他小圖（烏鴉、朋友、凶兆）抬高到對話框上方 */
+#fig{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:28px;font-size:110px;pointer-events:none}
+#fig>*{flex:none;margin-bottom:210px}
+#fig>.bigchara{align-self:flex-start;margin:var(--girl-top) 0 0}
+#fig small{display:block;font-size:22px;text-align:center;color:var(--fg)}
+.bright~#fig small{color:#4a3040}
+.girl{width:.8em;height:1.25em;position:relative;transform:scale(1.35);transform-origin:bottom center}
+.girl i{position:absolute;left:50%;transform:translateX(-50%)}
+.hd{top:0;width:.5em;height:.5em;border-radius:50%;background:linear-gradient(#2a2025 40%,#e8d5c4 40%)}
+.bd{top:.52em;width:.72em;height:.72em;border-radius:.3em .3em .1em .1em;background:#6c5a86}
+.face .hd::after{content:"• •";position:absolute;left:0;right:0;top:.2em;text-align:center;font:normal .12em/1 sans-serif;color:#2a2025;letter-spacing:.15em;font-style:normal}
+.bust{position:relative;display:inline-block}.bust b{position:absolute;left:50%;top:-.55em;transform:translateX(-50%);font-weight:400}
+#hot{position:absolute;left:0;right:0;top:50px;bottom:240px;display:none;flex-wrap:wrap;gap:16px;align-content:center;justify-content:center;padding:0 40px}
+#hot button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:14px;color:var(--fg);font:inherit;font-size:20px;padding:12px 22px;min-width:150px;cursor:pointer}
+#hot button span{display:block;font-size:64px;line-height:1.2}
+#hot button.done{opacity:.4}
+#inv{position:absolute;left:20px;top:14px;font-size:22px;color:var(--gold);z-index:3}
+#txt{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);text-align:center;font-size:34px;line-height:1.9;opacity:0;transition:opacity 1.4s;letter-spacing:.06em;white-space:pre-wrap}
+#txt .po{font-style:italic;font-size:28px;line-height:1.8;letter-spacing:.02em}
+#txt .po-skip{margin-top:28px;font-style:normal;font-size:15px;letter-spacing:.12em;color:var(--sub);opacity:.8}
+#txt .ct{font-size:56px;letter-spacing:.2em}
+#txt .cs{margin-top:.8em;font-size:24px;color:var(--sub);letter-spacing:.18em}
+#txt .om{color:var(--gold);text-shadow:0 0 18px rgba(231,176,74,.7)}
+#box{z-index:6;position:absolute;left:40px;right:40px;bottom:24px;min-height:180px;max-height:300px;display:none;background:var(--box);border:1px solid rgba(231,176,74,.5);border-radius:14px;padding:22px 30px;font-size:28px;line-height:1.7}
+#nm{display:none;position:absolute;left:20px;top:-22px;background:#000;color:var(--gold);border:1px solid rgba(231,176,74,.6);border-radius:8px;padding:0 14px;font-size:22px;line-height:1.7}
+#nx{position:absolute;right:20px;bottom:8px;color:var(--gold);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+#ui{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;background:rgba(0,0,0,.45);z-index:4}
+#ui button,#ui input{font:inherit;font-size:26px;border-radius:12px;border:1px solid var(--gold);background:rgba(12,10,24,.92);color:var(--fg);padding:12px 30px;max-width:1100px;cursor:pointer}
+#ui button{white-space:nowrap;flex:none}
+#ui input{width:460px;text-align:center;cursor:text;user-select:text;-webkit-user-select:text}
+#ui .pm{max-width:900px;text-align:center;line-height:1.8;font-size:26px}
+#ui .paper{background:#efe6d2;color:#2a2230;border-radius:6px;padding:22px 28px;text-align:left;max-width:880px;line-height:1.8;font-size:24px;max-height:440px;overflow:auto}
+#ui .paper code{display:block;font:inherit;font-weight:700;margin:6px 0}
+#ui .er{color:var(--red);min-height:28px;font-size:20px}
+#ui .hn{color:var(--gold);font-size:20px}
+#ui .sl{font-size:44px;letter-spacing:.3em;color:var(--gold)}
+#ui .row{display:flex;gap:20px;flex-wrap:nowrap;justify-content:center}
+#ui .row button{min-width:130px}
+#start{position:absolute;inset:0;background:#000;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;cursor:pointer}
+#start h1{margin:0;font-weight:400;font-size:84px;letter-spacing:.3em;color:var(--gold);padding-left:.3em}
+#start p{margin:0;color:var(--sub);letter-spacing:.2em;font-size:22px}
+#rotateNotice{display:none;position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 35%,#211b3b,#050410 78%);color:var(--fg);align-items:center;justify-content:center;text-align:center;padding:10vw}
+#rotateNotice .rotate-inner{max-width:420px}
+#rotateNotice .rotate-icon{font-size:clamp(54px,18vmin,100px);margin-bottom:18px}
+#rotateNotice h2{font-weight:400;color:var(--gold);letter-spacing:.18em;font-size:clamp(22px,6vmin,32px)}
+#rotateNotice p{line-height:1.9;color:var(--sub);font-size:clamp(14px,3.8vmin,18px)}
+@media screen and (orientation:portrait) and (max-width:900px) and (hover:none){#rotateNotice{display:flex}}
+#card{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:5;padding:40px;text-align:center;background:radial-gradient(circle at 50% 30%,#ffe9b0,#ffbfa0 65%,#f3a9c4);color:#3a2433}
+#card div{max-width:780px;line-height:2;font-size:28px}
+#card h2{margin:0 0 .4em;font-size:56px;letter-spacing:.14em;font-weight:700}
+#card .gift{display:inline-block;margin:.8em 0;padding:.4em 1.2em;background:#c8322d;color:#ffe9b0;border-radius:10px;font-weight:700}
+@media (prefers-reduced-motion:reduce){#nx{animation:none}}
+</style>
+</head>
+<body>
+<div id="g">
+<div id="bg" class="black"></div><div id="fig"></div><div id="hot"></div><div id="inv"></div>
+<div id="txt"></div>
+<div id="box"><span id="nm"></span><div id="tx"></div><span id="nx">▼</span></div>
+<div id="ui"></div><div id="card"></div><div id="veil"></div>
+<div id="start"><h1>Evermore</h1><p>點擊開始　建議戴上耳機</p></div>
+</div>
+<div id="rotateNotice"><div class="rotate-inner"><div class="rotate-icon">↻</div><h2>請旋轉裝置</h2><p>《Evermore》是為手機橫屏與電腦螢幕設計的遊戲。<br>請將手機轉為橫向，再開始遊玩。</p></div></div>
+<script>
+/* ==================================================================================
+   檔案命名總表：上傳到 GitHub 時，資料夾和檔名要和下面一模一樣（放在 index.html 旁邊）。
+   缺少的檔案不會讓遊戲壞掉：圖片會改用 emoji／色塊，音樂和音效就是沒有聲音。
+   如果你的圖片是 jpg 或音樂是 wav 等其他格式，只要改下面對應的副檔名就行。
+
+   資料夾 audio/
+     bgm1.mp3        第一章黑屏，詩和寓言部分
+     bgm1_1.mp3      失憶對話（文檔裡的 bgm1.1）
+     bgm2.mp3        普通房間（從第 10.3 秒開始播放）
+     bgm3.mp3        派對現場
+     bgm3_1.mp3      第二章：喚醒儀式（文檔裡的 bgm3.1）
+     bgm4.mp3        第三章，烏鴉登場
+     bgm4_1.mp3      三個凶兆出現的部分（文檔裡的 bgm4.1）
+     bgm5.mp3        Yorf 揭曉，到第四章真相與解謎
+     bgm6.mp3        答對之後，到終章的朋友對話
+     bgmBirthday.mp3 終章「呼應開場」和最後的通關畫面
+     sfx1.mp3        音效 1（三題答完後，第一個 Y 切換到第二個 Y 的點擊音效）
+
+   資料夾 img/
+     bg_room.png bg_party.png bg_dark.png bg_bright.png    背景（房間／派對／預兆之間／明亮場景）
+     girl.png girl_face.png raven.png                      短髮女子（沒臉）／Yorf（有臉）／烏鴉
+     friend1.png friend2.png friend3.png                   羽毛／排球少年／老王
+     obj_cal.png obj_clk.png obj_cake.png obj_ps.png       日曆／時鐘／蛋糕／PS5紙箱
+     obj_sofa.png obj_bal.png obj_sh.png obj_girl.png      沙發墊／氣球堆／碎紙機／點擊用的短髮女子小圖
+     omen_shadow.png omen_balloon.png omen_phone.png       凶兆畫面：黑影加蛋糕／氣球／手機
+
+   【圖片建議尺寸】（遊戲舞台是 16:9，全部縮放後塞進螢幕，所以 16:9 的背景完全不會被裁切）
+     背景 bg_*        1920×1080（16:9）。其他比例會被裁切；若不想被裁，把下面 BG_FIT 改成 "contain"
+     人物 girl / girl_face   透明底 PNG，全身立繪，高度 1600～2000 px，寬度照比例。
+                      兩張的尺寸、站位要完全一樣（揭曉時才不會跳位）
+     烏鴉 raven       透明底 PNG，約 800×800
+     朋友 friend1~3   透明底 PNG，600×750（顯示高度約 260px，保持原比例）
+     物件 obj_*       透明底 PNG，約 256×256（第二章點擊用的小圖示）
+     凶兆 omen_*      透明底 PNG，約 800×500
+   ================================================================================== */
+const BGM={
+ bgm1:{src:"audio/bgm1.mp3"},
+ bgm1_1:{src:"audio/bgm1_1.mp3"},
+ bgm2:{src:"audio/bgm2.mp3",start:10.3},   /* start：從第幾秒開始播放；loopFrom：循環時回到第幾秒（沒寫就回到 start） */
+ bgm3:{src:"audio/bgm3.mp3"},
+ bgm3_1:{src:"audio/bgm3_1.mp3"},
+ bgm4:{src:"audio/bgm4.mp3"},
+ bgm4_1:{src:"audio/bgm4_1.mp3"},
+ bgm5:{src:"audio/bgm5.mp3"},
+ bgm6:{src:"audio/bgm6.mp3"},
+ bgmBirthday:{src:"audio/bgmBirthday.mp3"}
+};
+const SFX={sfx1:"audio/sfx1.mp3"};
+const FADE_SEC=2;      /* 一般 BGM 的淡入淡出秒數 */
+const SHORT_FADE=1;    /* 音檔長度 ≤ SHORT_LEN 秒時，淡入淡出各用這個秒數 */
+const SHORT_LEN=5;
+const POEM_HOLD=[15,10,4];   /* 第一章三段詩各自停留的秒數（不含淡入淡出） */
+const IMG={
+ bg:{room:"img/bg_room.png",party:"img/bg_party.png",dark:"img/bg_dark.png",bright:"img/bg_bright.png",black:""},
+ chara:{girl:"img/girl.png",girlFace:"img/girl_face.png",raven:"img/raven.png",friend1:"img/friend1.png",friend2:"img/friend2.png",friend3:"img/friend3.png"},
+ obj:{cal:"img/obj_cal.png",clk:"img/obj_clk.png",cake:"img/obj_cake.png",ps:"img/obj_ps.png",sofa:"img/obj_sofa.png",bal:"img/obj_bal.png",sh:"img/obj_sh.png",girl:"img/obj_girl.png"},
+ omen:{shadow:"img/omen_shadow.png",balloon:"img/omen_balloon.png",phone:"img/omen_phone.png"}
+};
+/* ============================ 版面設定（舞台座標：1280×720） ============================
+   CHARA.top    人物頭頂離舞台上緣多少 px（越小人物越高）
+   CHARA.height 人物整張圖顯示的高度 px。比 720 大是正常的：下半身會被畫面下緣和對話框遮住。
+                對話框上緣大約在 y=516，想讓「半身剛好被對話框卡住」，就調這個數字：
+                數字越大 → 人物越大，被遮住的下半身越多；數字越小 → 露出越多。
+   BG_FIT       "cover" 鋪滿（比例不同會裁切）　"contain" 完整顯示（比例不同會留邊）                    */
+const CHARA={top:24,height:680};
+const BG_FIT="cover";
+/* ============================== 以下是程式，一般不用改 ============================== */
+const im=(g,k,fb,c='pic')=>IMG[g][k]?`<img class=${c} src="${IMG[g][k]}" alt="" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(fb)}')">`:fb;
+const $=s=>document.querySelector(s),sl=ms=>new Promise(r=>setTimeout(r,ms));
+let ac=null,cur=null,tok=0;
+const sfxBuf={},bgmBuf={};
+async function load(u){
+ const r=await fetch(u);
+ if(!r.ok)throw new Error(`HTTP ${r.status}: ${u}`);
+ return ac.decodeAudioData(await r.arrayBuffer());
+}
+async function preloadBGM(){
+ const entries=Object.entries(BGM);
+ await Promise.all(entries.map(async([k,c])=>{
+  try{
+   bgmBuf[k]=await load(c.src);
+   console.log("BGM 預載完成：",k);
+  }catch(e){
+   console.error("BGM 預載失敗：",k,c.src,e);
+  }
+ }));
+}
+function fadeOut(t){
+ if(!t||!ac)return;
+ const n=ac.currentTime;
+ t.g.gain.cancelScheduledValues(n);
+ t.g.gain.setValueAtTime(t.g.gain.value,n);
+ t.g.gain.linearRampToValueAtTime(0,n+t.f);
+ try{t.s.stop(n+t.f+.1)}catch(e){}
+}
+async function bgm(k){
+ const id=++tok,old=cur;
+ cur=null;
+ fadeOut(old);
+ const c=k&&BGM[k];
+ if(!c||!c.src||!ac)return;
+
+ // 從預載快取取音檔，避免每次切換場景都重新下載及解碼
+ let buf=bgmBuf[k];
+ if(!buf){
+  try{
+   buf=await load(c.src);
+   bgmBuf[k]=buf;
+   console.log("BGM 補載成功：",k);
+  }catch(e){
+   console.error("BGM 載入失敗：",k,c.src,e);
+   return;
+  }
+ }
+
+ try{
+  if(ac.state==='suspended')await ac.resume();
+ }catch(e){
+  console.error("AudioContext 恢復失敗：",e);
+  return;
+ }
+ if(id!==tok)return;
+
+ const startAt=c.start??0;
+ if(startAt>=buf.duration){
+  console.error("BGM 起始時間超出音檔長度：",k,"音檔長度：",buf.duration,"起始時間：",startAt);
+  return;
+ }
+ const f=buf.duration<=SHORT_LEN?SHORT_FADE:FADE_SEC;
+ const n=ac.currentTime;
+ const s=ac.createBufferSource(),g=ac.createGain();
+ s.buffer=buf;
+ s.loop=true;
+ s.loopStart=c.loopFrom??startAt;
+ s.loopEnd=buf.duration;
+ g.gain.setValueAtTime(0,n);
+ g.gain.linearRampToValueAtTime(1,n+f);
+ s.connect(g);
+ g.connect(ac.destination);
+ s.start(0,startAt);
+ cur={s,g,f};
+ console.log("BGM 開始播放：",k);
+}
+function stopNow(){tok++;const o=cur;cur=null;if(o){try{o.s.stop()}catch(e){}}}
+function sfx(k){const b=sfxBuf[k];if(!b||!ac)return;const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start()}
+let nm="Y";const R=s=>s.replace(/@/g,nm);
+let tr=null,csfx=null;
+document.addEventListener('click',e=>{if(tr&&!e.target.closest('button,input')){if(csfx)sfx(csfx);const f=tr;tr=null;f()}});
+const tap=()=>new Promise(r=>tr=r);
+async function typeTo(el,t,sp=40){let k=0;tr=()=>{k=1;tr=null};el.textContent='';for(const c of t){if(k)break;el.textContent+=c;await sl(sp)}el.textContent=t;tr=null}
+async function say(w,t,s){const b=$('#box'),n=$('#nm');csfx=s||null;b.style.display='block';n.style.display=w?'inline-block':'none';n.textContent=R(w);$('#nx').style.visibility='hidden';await typeTo($('#tx'),R(t),32);$('#nx').style.visibility='visible';await tap();csfx=null}
+async function dlg(a){for(let j=0;j<a.length;j++){const l=a[j];if(l[0]==='♪')continue;const n=a[j+1],s=n&&n[0]==='♪'?n.slice(1):null;const i=l.indexOf('：');await say(l.slice(0,i),l.slice(i+1),s)}$('#box').style.display='none'}
+async function fade(h,hold=2200){const e=$('#txt');e.innerHTML=h;e.style.opacity=1;await sl(1400+hold);e.style.opacity=0;await sl(1400)}
+// 開場詩歌：玩家可點擊畫面立即前往下一段，不必等候完整停留時間。
+async function fadePoem(h,hold=0){
+ const e=$('#txt');
+ e.innerHTML=`${h}<div class=\"po-skip\">點擊畫面前往下一段</div>`;
+ e.style.opacity=1;
+ await new Promise(resolve=>{
+  let finished=false;
+  const finish=()=>{
+   if(finished)return;
+   finished=true;
+   clearTimeout(timer);
+   document.removeEventListener('click',finish);
+   resolve();
+  };
+  const timer=setTimeout(finish,1400+hold);
+  document.addEventListener('click',finish,{once:true});
+ });
+ e.style.opacity=0;
+ await sl(1400);
+}
+const card=(t,s)=>fade(`<div class=ct>${t}</div><div class=cs>${s}</div>`,2000);
+async function typeLines(a,sp=85){const e=$('#txt');e.style.transition='none';e.style.opacity=1;for(const l of a){await typeTo(e,R(l),sp);await tap()}e.style.opacity=0;e.textContent='';e.style.transition='opacity 1.4s';await sl(1200)}
+const scene=(c,f='')=>{const b=$('#bg');b.className=c;b.style.backgroundImage='';const u=IMG.bg[c];if(u){const t=new Image();t.onload=()=>{if(b.className==c){b.style.backgroundSize=BG_FIT;b.style.backgroundImage=`url("${u}")`}};t.src=u}$('#fig').innerHTML=f;$('#hot').style.display='none'};
+const veil=async(o,w)=>{const v=$('#veil');v.className=w?'w':'';v.style.opacity=o;await sl(1000)};
+const GIRL=f=>im('chara',f?'girlFace':'girl',`<div class="girl${f?' face':''}"><i class=hd></i><i class=bd></i></div>`,'bigchara');
+const RAV=im('chara','raven',`<span class=bust>🗿<b>🐦‍⬛</b></span>`);
+function pick(o){return new Promise(res=>{const u=$('#ui');u.innerHTML=o.map((t,i)=>`<button data-i=${i}>${t}</button>`).join('');u.style.display='flex';u.onclick=e=>{const b=e.target.closest('button');if(b){u.style.display='none';u.onclick=null;res(+b.dataset.i)}}})}
+function ask(h,ph,hints,err=''){return new Promise(res=>{const u=$('#ui');let hi=0;u.innerHTML=`${h}<input id=in placeholder="${ph}" autocomplete=off><div class=er>${err}</div><div class=row><button id=go>確定</button>${hints?'<button id=hb>提示</button>':''}</div><div class=hn id=hn></div>`;u.style.display='flex';const i=$('#in'),go=()=>{const v=i.value.trim();if(v){u.style.display='none';res(v)}};$('#go').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()};if(hints)$('#hb').onclick=()=>{$('#hn').innerHTML=hints.slice(0,++hi).join('<br>');if(hi>=hints.length)hi=hints.length-1};})}
+/* ============================ 劇情 ============================ */
+const Q=[
+["購買佈置材料的經費是RM x，小明在處理經費的時候不小心把紙弄破了，只留下了這個：","5(2x+8)−3(x−2)=8544","請問佈置材料的經費為多少？"],
+["購買派對餐點的經費為RM x，阿華在處理經費的時候，不小心把用到的收據丟掉了，電腦上的備份只剩下這個：","log₂(x−1213)+log₂(x−1212)=1","請問派對餐點的經費為多少？"],
+["購買PS5+GTA6+switch+動物森友會遊戲卡帶+最新款AirPods的經費為RM x，麗麗在處理經費的時候，不小心把檔案發到川普工作室接著阿姆斯特朗迴旋炮霹靂卡拉貝貝魯多這樣那樣上上下下左左右右AABB把檔案銷毀了，唯一剩下來的東西只有這個：","I = ∫₀² (6x²+600x−1) dx","請問PS5+GTA6+switch+動物森友會遊戲卡帶+最新款AirPods的經費為多少？"]];
+async function ch1(){
+ await card('第一章：序','序章');
+ bgm('bgm1');
+ await fade('「鸈」是古籍中記載的一種鳥類，相傳能夠預知人的吉凶。');
+ await sl(3000);
+ await fadePoem(`<div class=po>"Prophet!" said I, "thing of evil!—prophet still, if bird or devil!—<br>Whether Tempter sent, or whether tempest tossed thee here ashore,<br>Desolate yet all undaunted, on this desert land enchanted—</div>`,POEM_HOLD[0]*1000);
+ await fadePoem(`<div class=po>On this home by Horror haunted—tell me truly, I implore—<br>Is there—is there balm in Gilead?—tell me—tell me, I implore!"</div>`,POEM_HOLD[1]*1000);
+ await fadePoem(`<div class=po>Quoth the Raven "Nevermore."</div>`,POEM_HOLD[2]*1000);
+ await sl(3000);await bgm('bgm1_1');
+ await typeLines(['...','你醒啦？','還記得自己是誰嗎？','...','對哦，我叫...'],140);
+ let v=await ask('<div class=pm>你的名字是？</div>','輸入名字');nm=v.slice(0,12);
+ await veil(1);await sl(2000);
+ scene('room',GIRL());bgm('bgm2');await veil(0);
+ await dlg(['？？？：哎呀，@你來啦。快快快，一起來幫忙！','@：納尼，現在是做麼，根本不懂發生什麼事。','@：呃，這裡又是哪裡。為什麼開局就出現這個畫面？','@：無語子，是不是那個Yorf每天發太多rpg game給我，害我出現在這裡......','？？？：你怎麼還站在這裡？時間要來不及了，趕快來搭把手。','@：哦哦，不懂要怎樣，先去幫忙吧。']);
+ await veil(1);bgm('bgm3');scene('party',GIRL());await veil(0);
+ await dlg(['？？？：天啊，怎麼還是這麼亂，剛剛那幾個人都跑到哪裡去了？！','？？？：慘了，真的要趕不及了，原本想要提早搞完的，不小心拖到現在了...','@：所以現在你要我做麼。','？？？：呼，還好有你在，既然如此，那你來幫我計算一下材料經費吧。','？？？：我不太擅長計算這個，我知道你數學最好了，你一定會幫我的對吧？']);
+ await pick(['幫他','那麼辛苦肯定要幫他']);
+ await dlg(['？？？：嘿嘿，我就知道你人最好了，謝謝你！','@：無語，都沒有給我不幫的選項...']);
+ for(let i=0;i<3;i++){
+  const h=`<div class=paper><b>${i+1}.</b> ${Q[i][0]}<code>${Q[i][1]}</code>${Q[i][2]}</div>`;
+  if(i==2){const u=$('#ui');u.innerHTML=h;u.style.display='flex';u.style.pointerEvents='none';u.style.justifyContent='flex-start';u.style.paddingTop='40px';await sl(1000);
+   await dlg(['@：wtf，什麼鳥題目來的，不懂從哪裡開始吐槽。','@：誰記錄經費會用這種數學表達式來寫，以後再也不講學那麼多數學出去買菜用不到了...','@：還有這個PS5+GTA6+switch+動物森友會遊戲卡帶+最新款AirPods是什麼...哇老，一定是那個誰要買的','@：然後那個川普工作室阿姆斯特朗迴旋炮霹靂卡貝貝滷蛋是什麼鬼，用哪個部位想出來的.........']);u.style.pointerEvents='';u.style.justifyContent='';u.style.paddingTop=''}
+  let e='';
+  while(1){const a=await ask(h,'輸入答案（數字）',null,e);if(parseFloat(a.replace(/[^\d.]/g,''))===1214)break;e='答案不對，再算一次看看'}
+ }
+ await dlg(['@：ok算完了，還好沒有忘記怎樣做。','♪sfx1','@：所有的答案都是1214。嗯，這數字怎麼有點熟悉...？','@：呃啊，頭好痛，到底發生了什麼......']);
+}
+async function ch2(){
+ await veil(1);await card('第二章：喚醒儀式','觀自在菩薩，行深般若波羅蜜多時');
+ scene('party',GIRL());await veil(0);
+ stopNow();await sl(2000);
+ $('#bg').style.transform='translateX(6px)';await sl(120);$('#bg').style.transform='';
+ $('#tx').textContent='';$('#nm').style.display='none';$('#box').style.display='block';await sl(120);$('#box').style.display='none';await sl(120);$('#box').style.display='block';
+ bgm('bgm3_1');
+ await dlg(['？？？：@，你還好嗎？','@：沒事，就是頭有點痛......','？？？：哎呀，@你來啦。快快快，一起來幫忙！','@：......','@：你剛才不是講過這句？','？？？：嗯？我沒有啊。快來幫忙，時間要來不及了。','@：納尼，連語氣都一樣，這是bug嗎？','@：算了，先看下這個房間有哪裏怪怪的']);
+ const H=[
+ ['cal','📅','日曆',['@：日曆停在12月，14號被紅筆圈起來了。','@：......整本日曆只有14號這一頁，其他地方全是空白的','@：......無語，誰買這種日曆，感覺從pdd偷工減料買的，做這種東西的是不是被人氣到']],
+ ['clk','🕰️','時鐘',['@：時鐘停在12點14分。','@：...提示會不會太不明顯了']],
+ ['cake','🎂','蛋糕',['@：好大一個蛋糕，上面寫著「生日快——」，後面被奶油抹掉了','@：蛋糕上有四個小洞，是用來插數字蠟燭的嗎？我得找找看']],
+ ['ps','📦','紙箱',['@：這是剛剛題目裡那個PS5嗎？','@：打開來......裡面沒有PS5，只有一根數字蠟燭「1」','？？？（畫外音）：誰這麼過分，把我的PS5換成蠟燭，我不允許！（怒）'],1],
+ ['sofa','🛋️','沙發墊',['@：沙發墊下面有東西，是蠟燭「2」','@：有人拿它墊沙發腳......這都可以？'],2],
+ ['bal','🎈','氣球堆',['@：又是一根「1」','@：這種東西為什麼會藏在氣球裡，是打氣的時候一起吹進去的嗎'],1],
+ ['sh','🗑️','碎紙機',['@：紙條上寫著「川普工作室（已銷毀）」......','@：你們到底有多喜歡這個梗','@：碎紙屑裡有一根蠟燭「4」，還好沒被銷毀'],4],
+ ['girl','🧍‍♀️','？？？',['？？？：我也不知道蠟燭在哪裡耶，我找很久了。','@：你不是在佈置嗎，怎麼比我還沒頭緒？','？？？：因為那些蠟燭，只有你看得見。','@：......什麼意思？']]];
+ const got=[],done={};scene('party');
+ const hot=$('#hot'),inv=()=>$('#inv').textContent=got.length?'🕯️ '+got.join(' '):'';
+ hot.innerHTML=H.map(h=>`<button data-k=${h[0]}><span>${im('obj',h[0],h[1],'hi')}</span>${h[2]}</button>`).join('');
+ while(1){
+  hot.style.display='flex';
+  const k=await new Promise(r=>{hot.onclick=e=>{const b=e.target.closest('button');if(b)r(b.dataset.k)}});
+  hot.style.display='none';const h=H.find(x=>x[0]==k);
+  if(k=='cake'&&got.length==4){
+   const seq=[],used=[];
+   while(seq.length<4){
+    const idx=await new Promise(r=>{const u=$('#ui');u.innerHTML=`<div class=pm>把蠟燭依序插到蛋糕上</div><div class=sl>${[0,1,2,3].map(i=>seq[i]??'＿').join(' ')}</div><div class=row>${got.map((n,i)=>`<button data-i=${i} ${used.includes(i)?'disabled':''}>🕯️${n}</button>`).join('')}</div>`;u.style.display='flex';u.onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){u.style.display='none';r(+b.dataset.i)}}});
+    seq.push(got[idx]);used.push(idx);
+   }
+   if(seq.join('')=='1214')break;
+   await dlg(['@：感覺哪裡怪怪的，再想想。']);continue;
+  }
+  if(h[4]!==undefined&&done[k]){await dlg(['@：這裡已經沒有東西了。']);continue}
+  await dlg(h[3]);
+  if(h[4]!==undefined&&!done[k]){done[k]=1;got.push(h[4]);inv();hot.querySelector(`[data-k=${k}]`).classList.add('done')}
+ }
+ $('#hot').style.display='none';$('#inv').textContent='';bgm(null);
+ await dlg(['@：1、2、1、4......','@：欸，等等，這是我的——']);
+ await veil(1,1);await sl(900);await veil(1);await sl(600);
+}
+async function omen(t,pre,em,opts,mk){
+ if(mk)bgm(mk);
+ scene('dark',RAV);const e=$('#txt');e.innerHTML=`<span class=om>${R(t)}</span>`;e.style.opacity=1;await sl(1200);
+ await dlg(pre);e.style.opacity=0;await sl(500);
+ scene('party',em);
+ while(1){const i=await pick(opts.map(o=>o[0]));await dlg(opts[i][1]);if(opts[i][2])break}
+}
+async function ch3(){
+ await card('第三章：預兆之間','預兆不是凶兆');
+ bgm('bgm4');scene('dark',RAV);await veil(0);
+ await dlg(['烏鴉：Nevermore.','@：......呃，你是烏鴉？','烏鴉：Nevermore.','@：看起來你只會講這句。','@：o k......那我問你，你是誰？','烏鴉：Nevermore.','@：哦坤，我換個問題。我幾時才要趕ddl？','烏鴉：Nevermore.','@：o k 咯，這個誠實，我也想知道。']);
+ await omen('凶兆一：蛋糕即將遭到不明生物踩扁。',['@：納尼尼，這是預言？','@：還有這BGM變得也太快了吧！是要進入戰斗了嗎？','@：......而且為什麼是蛋糕先出事。'],im('omen','shadow','👤🎂'),[
+  ['把蛋糕移到高處',['（黑影撲了個空，蛋糕安然無恙。）','@：那麼好，第一個選項就對'],1],
+  ['站在旁邊瞪它',['（蛋糕被踩扁了。）','@：選這個選項的是覺得自己是大總攻眼神嗎......重來']],
+  ['用盤子蓋住蛋糕',['（盤子被不明黑影掀飛了，蛋糕還是遭殃，RIP蛋糕（三根香）。）','@：這個盤子會不會太沒用了，重來']]],'bgm4_1');
+ await omen('凶兆二：氣球將集體爆炸，聲響足以嚇哭三歲小童。',['@：納尼，怎麼還有，而且這個形容會不會太具體了'],im('omen','balloon','🎈🎈🎈'),[
+  ['把氣球綁牢在椅背上',['（氣球乖乖待在原地，什麼也沒發生。）','@：又那麼好，第一個就是答案'],1],
+  ['通通戳破',['（砰砰砰砰砰，連續爆炸。）','@：無語，我才是那個製造凶兆的人...選這個選項的等下找我領免費蔣介石凶兆一條ok？重來']],
+  ['貼上「請勿靠近」',['（氣球當然看不懂。）','@：寫給氣球看我是不是有問題......重來']]]);
+ await omen('凶兆三：Yorf將傳來第N個RPG遊戲連結+愛筆思畫修改檔+鍵盤文件，@的手機儲存空間即將告急。',['@：......等一下，這個人我肯定認識','@：這個凶兆太具體了吧，感覺沒有在內涵'],im('omen','phone','📱📱📱'),[
+  ['刪掉不用的App',[],1],['叫Yorf不要再傳',[],1],['假裝沒收到',[],1]]);
+ bgm('bgm5');scene('party',GIRL());await sl(1500);
+ $('#fig').innerHTML=GIRL(1);await sl(1500);
+ await dlg(['？？？：喂，我都聽到了，你剛剛是不是在說我的壞話。','@：你是......Yorf？','Yorf：啦啦啦啦啦，是我_(:3 」∠)_','Yorf：然後把你拉進這個遊戲的人也是我，怎樣？','@：我就懂，果然是你！','Yorf：好啦好啦，先聽我說，我來解釋一下現在的狀況。']);
+}
+async function ch4(){
+ await veil(1);await card('第四章：吉','說吉不帶吧');
+ scene('dark',GIRL(1));await veil(0);
+ await dlg(['Yorf：這裡是if線，在這個世界裡，你是預知吉凶的沉睡者，鸈眠。','@：聽起來好像很帥，其實就是在睡覺。','Yorf：帥吧，我特地找了你的名字的含義，根據這個延伸的。「鸈眠」就是沉睡的預言者，你一睡著，就能看見所有人的吉與凶。','Yorf：但有一件事，預言家永遠看不見。','@：......是什麼？','Yorf：自己的生日。','Yorf：所以你的「鸈」（指向烏鴉），只看得見「凶」的那一半，牠才會一直說同一句話。']);
+ $('#fig').innerHTML=GIRL(1)+RAV;
+ await dlg(['烏鴉：Nevermore.','@：所以牠不是詛咒，也不是預言，牠只是半隻鳥鳥......','Yorf：對啊，吉凶有一半是看出來的，另一半，則是通過行為來改變的。','@：所以剛剛那三個凶兆......','Yorf：是你自己一個一個改掉的(*ﾟ∀ﾟ*)','Yorf：你看，預見了，也動手了，結局就不一樣了。','Yorf：剩下就差一步，讓牠說出「吉」的那一半。','Yorf：霹靂卡貝貝魯多，77乳加好好喝，奶龍身高一米八，神秘尤物叫媽媽，一二三四67八，召喚神龍！！！']);
+ let e='';
+ while(1){
+  const a=await ask(`<div class=pm style="font-style:italic;font-size:1.3em">Quoth the Raven "________."</div>`,'輸入英文單字',['Never 的反面是什麼？','只有一個英文單字，開頭是 E'],e);
+  if(a.toLowerCase()=='evermore')break;
+  await dlg(['烏鴉：Nevermore.','@：納尼怎麼錯了，應該是還有東西沒想到，還是要找人問一下？']);e='';
+ }
+ bgm('bgm6');scene('bright',GIRL(1)+RAV);
+ await dlg(['烏鴉：......','烏鴉：Evermore.','@：哦哦，原來你還會講別的','烏鴉：Evermore.','@：行行行，我知道了，你不要講了']);
+}
+async function end(){
+ await card('終章：醒','哎呀呀你終於醒啦');
+ scene('bright',`<span>${im('chara','friend1','🏸')}<small>羽毛</small></span><span>${im('chara','friend2','🏐')}<small>排球少年</small></span>${GIRL(1)}<span>${im('chara','friend3','👴')}<small>老王</small></span>`);
+ await dlg(['【羽毛】：你怎麼這麼晚才醒！蛋糕都要融了！','【排球少年】：先講，PS5那個不是我買的。','@：......我就懂是你','【老王】：生日快樂！','Yorf：歡迎回來！','@：我回來了','Yorf：哇咔咔咔咔，這次你自己改掉了三個壞預言，還讓那隻烏鴉說了吉，你也太棒了！','@：哦坤子']);
+ await veil(1);scene('black');bgm('bgmBirthday');await veil(0);
+ await typeLines(['...','你醒啦？','還記得自己是誰嗎？','...','對哦，我叫 @。','預知吉凶的沉睡者。','今天是十二月十四日。','是我的生日。']);
+ await sl(2000);
+ await fade('「鸈」是古籍中記載的一種鳥類，相傳能夠預知人的吉凶。');
+ await sl(3000);
+ await fade(`<div class=po>Quoth the Raven "Evermore."</div>`,2200);
+ await sl(2000);
+ const c=$('#card');c.innerHTML=R(`<div><h2>《Evermore》通關</h2>玩家：@<br>日期：12月14日<br>生日快樂，@。<br><span class=gift>🧧 獲得道具：【生日紅包】</span><br>啦啦啦你成功通關啦，快去找遊戲的製作者領取你的神秘獎勵吧！<br>—— Yorf</div>`);c.style.display='flex';
+}
+function fit(){document.documentElement.style.setProperty('--s',Math.min(innerWidth/1280,innerHeight/720))}
+addEventListener('resize',fit);addEventListener('orientationchange',fit);fit();
+document.documentElement.style.setProperty('--girl-top',CHARA.top+'px');
+document.documentElement.style.setProperty('--girl-h',CHARA.height+'px');
+$('#start').onclick=async()=>{
+ const start=$('#start');
+ const hint=start.querySelector('p');
+ start.style.cursor='default';
+ hint.textContent='正在載入背景音樂，請稍候……';
+ try{
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  await ac.resume();
+
+  // 在遊戲開始前一次過預載所有 BGM，後續切換場景便不必等待下載／解碼
+  await preloadBGM();
+
+  // 同時預載音效
+  await Promise.all(Object.entries(SFX).map(async([k,u])=>{
+   try{sfxBuf[k]=await load(u)}
+   catch(e){console.error("音效載入失敗：",k,u,e)}
+  }));
+ }catch(e){
+  console.error("音訊初始化失敗：",e);
+  ac=null;
+ }
+ start.style.display='none';
+ await ch1();await ch2();await ch3();await ch4();await end();
+};
+</script>
+</body>
+</html>
